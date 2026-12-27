@@ -2,7 +2,7 @@ Package: hdPHtest
 Type: Package
 Title: Simultaneous Inference for the Proportional Hazards Assumption in
     High-Dimensional Cox Regression
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: person("Zili", "Liu", email = "ZLiu20@mdanderson.org",
     role = c("aut", "cre", "cph"))
 Description: Tests the proportional hazards assumption of every covariate

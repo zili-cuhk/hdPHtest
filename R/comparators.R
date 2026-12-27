@@ -9,7 +9,8 @@
 #' are in general not proportional, even if the joint model is.
 #'
 #' `multivariable_gt()` fits the Cox model with all covariates, which requires
-#' that the number of covariates is small compared with the number of events.
+#' that the number of covariates is small compared with the number of events,
+#' and tests each covariate by [survival::cox.zph()].
 #'
 #' `postlasso_gt()` selects covariates by the lasso with the tuning parameter
 #' chosen by cross-validation (package \pkg{glmnet}), refits the Cox model, and

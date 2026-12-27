@@ -46,6 +46,28 @@ test_that("the comparators agree with survival::cox.zph", {
                unname(survival::cox.zph(f1, transform = log)$table[1, "chisq"]), tolerance = 1e-6)
 })
 
+test_that("the marginal tests converge with very skewed covariates", {
+  set.seed(3); n <- 150; X <- exp(matrix(rnorm(20 * n, 0, 1.3), n)); y <- rexp(n) * exp(-0.4 * X[, 1]); d <- rbinom(n, 1, 0.7)
+  z <- apply(X, 2, function(x) suppressWarnings(survival::cox.zph(survival::coxph(survival::Surv(y, d) ~ x), transform = log))$table[1, "chisq"])
+  expect_equal(marginal_gt(X, y, d)$statistic, unname(z), tolerance = 1e-4)
+})
+
+test_that("the multivariable test works with many covariates", {
+  set.seed(101); d <- simulate_hdph(400, 200, "S0"); r <- multivariable_gt(d$X, d$time, d$status)
+  expect_true(all(is.finite(r$p))); expect_equal(dim(r), c(200L, 4L)); expect_equal(rownames(r), colnames(d$X))
+})
+
+test_that("the test after the lasso is cox.zph in the model with the selected covariates", {
+  skip_if_not_installed("glmnet")
+  set.seed(5); d <- simulate_hdph(300, 40, "S1"); set.seed(1); r <- postlasso_gt(d$X, d$time, d$status)
+  set.seed(1); cv <- glmnet::cv.glmnet(d$X, survival::Surv(d$time, d$status), family = "cox")
+  S <- which(as.numeric(as.matrix(coef(cv, s = "lambda.min"))) != 0); expect_equal(which(r$selected), S)
+  f <- survival::coxph(survival::Surv(d$time, d$status) ~ d$X[, S])
+  p <- unname(survival::cox.zph(f, transform = log, terms = FALSE)$table[seq_along(S), "p"])
+  expect_equal(r$p[S], p, tolerance = 1e-6); expect_true(all(is.na(r$p[-S])))
+  expect_equal(which(r$bh), S[p.adjust(p, "BH") <= 0.1])
+})
+
 test_that("the selection rules follow their definitions", {
   set.seed(6); z <- rnorm(500) + c(rep(4, 40), rep(0, 460)); p <- 2 * pnorm(-abs(z))
   expect_equal(bh_select(p, 0.1), p.adjust(p, "BH") <= 0.1)
