@@ -1,0 +1,9 @@
+#!/bin/sh
+# Writes src/Makevars. The C code needs BLAS only. The BLAS of R on macOS is a shared library that does not require the
+# Fortran libraries, so they are left out there and the package can be installed without gfortran.
+: "${R_HOME=`R RHOME`}"
+libs='$(BLAS_LIBS) $(FLIBS)'
+if test "`uname -s`" = Darwin; then
+  case "`"${R_HOME}/bin/R" CMD config BLAS_LIBS`" in *Rblas*) libs='$(BLAS_LIBS)' ;; esac
+fi
+sed -e "s|@LIBS@|${libs}|" src/Makevars.in > src/Makevars

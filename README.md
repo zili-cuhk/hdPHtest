@@ -16,7 +16,7 @@ The number of covariates may exceed the number of subjects. The computations are
 remotes::install_github("zili-cuhk/hdPHtest")
 ```
 
-A C compiler is required (Xcode command line tools on macOS, Rtools on Windows). The package `glmnet` is needed only for `postlasso_gt()`.
+A C compiler is required (Xcode command line tools on macOS, Rtools on Windows). A Fortran compiler is not needed on macOS with R from CRAN. The package `glmnet` is needed only for `postlasso_gt()`.
 
 ## Example
 
